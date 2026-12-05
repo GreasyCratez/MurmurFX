@@ -1,0 +1,28 @@
+{
+  "name": "Murmur FX",
+  "manufacturer": "GreasyCratez",
+  "version": "0.2.0",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "MrFx",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "Murmur",
+  "knobs": [
+    { "parameter": 1, "label": "Mix" },
+    { "parameter": 4, "label": "Size" },
+    { "parameter": 5, "label": "Density" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 9, "label": "Pitch" },
+    { "parameter": 6, "label": "Spray" },
+    { "parameter": 2, "label": "Feedback" }
+  ],
+  "file32": "VST/murmur-fx-arm32.so",
+  "file64": "VST/murmur-fx-arm64.so",
+  "description": "Murmur FX: live granular effect. Keeps the last 10 seconds of the track and throws grains out of it: position, scan, size, density, spray, scale-locked pitch spray, reverse, grain shape, freeze, feedback, tempo sync, duck, filter, drift, delay and reverb.",
+  "author": "GreasyCratez",
+  "url": "",
+  "license": "MIT"
+}
