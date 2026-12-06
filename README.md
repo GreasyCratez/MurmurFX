@@ -96,6 +96,13 @@ Put this folder in `<sdk>/plugins/` of Akai's MPC Plugin SDK, or set `MPC_SDK`. 
 The engine in `src/mm/`, `tests/mini_host.h` and `tools/make_skin.py` are the same files as in the Murmur repo. Keep
 the copies identical.
 
+## Contact
+
+Found a bug? Open an issue here with the plugin version, your MPC model and MPC OS version.
+Anything else: [support@greasy.wtf](mailto:support@greasy.wtf). Announcements:
+[X @GreasyCratez](https://x.com/GreasyCratez) and [Instagram @greasy.wtf](https://instagram.com/greasy.wtf).
+All GreasyCratez plugins: [greasy.wtf/?Cratez](https://greasy.wtf/?Cratez).
+
 ## Licence
 
 - Code: MIT, Copyright (c) 2026 GreasyCratez. See [LICENSE](LICENSE).
