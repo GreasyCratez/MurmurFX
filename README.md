@@ -115,7 +115,7 @@ All GreasyCratez plugins: [greasy.wtf/cratez](https://greasy.wtf/cratez).
 
 ## Changes
 
-- 0.3.2 (2026-12-06): level-matched against bypass (cause: Level is a square law, so the default 80 % was -3.9 dB; default is now 100 %, 0 dB); not installed.
+- 0.3.2 (2026-12-06): Level-matched: switching it on no longer jumps in volume against the dry signal (cause: Level is a square law, so the default 80 % was -3.9 dB; default is now 100 %, 0 dB).
 - 0.3.1: the ribbon under the strip and the Steer / Bow switch are gone (they did not work on the MPC). Their
   parameters stay, hidden, not automatable and ignored, so saved projects load; a project saved in Bow mode plays
   normally. The strip and the cloud pad are taller. Programs: Bow Scratch > Scratch, Ribbon Pitch > Strip Pitch (the
