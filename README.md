@@ -85,6 +85,7 @@ The previews are offline renders.
 
 | Version | Device | MPC OS | Date |
 |---|---|---|---|
+| 0.3.2 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
 | 0.3.1 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
 | 0.2.0 | MPC Key 61 | 3.10.1.12 | 2026-12-05 |
 
