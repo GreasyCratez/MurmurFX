@@ -193,7 +193,7 @@ private:
         using namespace mpc;
         auto pct = [&](const char* id, const char* name, float def) { addParam(floatParam(id, name, 0.0f, 100.0f, def, "%", 0)); };
         auto choices = [](const char* const* n, int count) { std::vector<std::string> v; for (int i = 0; i < count; ++i) v.push_back(n[i]); return v; };
-        pct("level", "Level", 80);                                          // output level (param 0: harmless)
+        pct("level", "Level", 100);                                         // output level (param 0: harmless)
         pct("mix", "Mix", 45);                                              // dry / cloud
         addParam(floatParam("feedback", "Feedback", 0.0f, 95.0f, 0.0f, "%", 0));   // cloud back into the history
         pct("pos", "Position", 8);                                          // how far back in the history
