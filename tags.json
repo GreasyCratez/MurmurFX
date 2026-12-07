@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "murmur-fx",
+  "kind": "effect",
+  "style": "granular",
+  "family": "Grain",
+  "tags": ["granular", "freeze", "texture", "tempo-sync", "ambient"],
+  "clap": ["audio-effect", "granular", "stereo"],
+  "vst3": "Fx|Delay"
+}

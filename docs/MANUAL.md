@@ -46,7 +46,6 @@ The top half is the touch surface (section 3). The keys on the left:
 | Freeze | On: the history stops recording. Scan then moves through the frozen 10 seconds. |
 | Sync | On: Density sets a note division of the MPC tempo, not grains per second. |
 | Kill Dry | On: no input signal at the output. Use it on a return (send / return). |
-| Steer / Bow | The pad mode (section 3.2). |
 
 | Control | Range | What it does |
 |---|---|---|
@@ -73,20 +72,14 @@ Settings for the touch surface.
 
 | Control | Range | What it does |
 |---|---|---|
-| Show: Pad, Ribbon, Orb Pad | On / Off | Shows or hides each zone. A hidden zone does not catch touches. |
+| Show: Strip, Cloud Pad | On / Off | Shows or hides each zone. A hidden zone does not catch touches. |
 | Freeze | On / Off | The same key as on GRAINS. |
-| Mode: Steer / Bow | | The pad mode (section 3.2). |
-| Y Springs Back | On / Off | On: Touch Y goes back to the centre when you lift your finger. |
-| Y Goes To | Off, Pitch, Speed, Cloud 2, Size, Density, Spray, Pitch Spray, Cutoff, Mix, Reverse, Tone, Level | Where the pad's Y axis goes. |
-| Y Depth | -100 to +100 % | How far the top and bottom of the pad reach, and in which direction. |
+| Springs Back (strip) | On / Off | On: the strip goes back to the centre when you lift your finger. Not for Position. |
+| Goes To (strip) | Off, Pitch, Speed, Cloud 2, Size, Density, Spray, Pitch Spray, Cutoff, Mix, Reverse, Tone, Level, Position | What the strip plays. The same as the chip on GRAINS. |
+| Depth (strip) | -100 to +100 % | How far the strip's ends reach, and in which direction. Not for Position. |
 | Flock Lag | 0 to 3000 ms | How slowly the cloud follows your finger. 0: it jumps. |
-| Bow Release | 20 to 3000 ms | How long a bowed sound continues after the finger stops. |
-| Snap: Off / Semitones / Scale | | For Pitch on the ribbon: glide, step in semitones, or step in the scale. |
-| Springs Back | On / Off | On: the ribbon goes back to the centre when you lift your finger. |
-| Goes To | the same list as Y Goes To | Where the ribbon goes. |
-| Depth | -100 to +100 % | How far the ends of the ribbon reach. For Pitch, 50 % is +/-12 st. |
+| Snap: Off / Semitones / Scale | | For Pitch on the strip: glide, step in semitones, or step in the scale. At 50 % depth the strip's ends are +/-12 st. |
 | Snap Scale | the Scale list | The scale for Snap: Scale. It is the same control as Scale on GRAINS. |
-| Ribbon | 0 to 1 | The ribbon value. 0.5 is the centre (no change). |
 
 ### 2.3 SHAPE
 
@@ -128,20 +121,22 @@ All zones are ordinary parameters. You can record touches as automation.
 
 | Zone | Across | Up / down |
 |---|---|---|
-| History pad ("now" on the left) | Position: how far back | Touch Y, sent to Y Goes To, scaled by Y Depth |
-| Ribbon (under the history) | Ribbon, sent to Goes To | none |
-| Orb (right) | Spray | Density |
+| Touch strip | Strip To. Position (default): how far back, "now" on the left; the Position knob follows your finger. Any other target: bent around its knob by Strip Depth, the centre is the knob | none |
+| Cloud pad (right) | Spray | Density |
 
-- The centre (0.5) is always "no change".
+- **Pick what the strip plays:** touch the chip next to TOUCH STRIP. A list of targets opens over the strip. Touch
+  one, then Done (or anywhere outside the list).
+- Targets: Position, Pitch, Speed, Cloud 2, Size, Density, Spray, Pitch Spray, Cutoff, Mix, Reverse, Tone, Level, Off.
+- For a bend, the centre (0.5) is always "no change". The strip's ends read "-" and "+".
 - Cloud 2 adds a second read position in the past.
-- The history picture is a fixed illustration. It does not show the live input.
-- Murmur FX has no live markers.
+- Murmur FX has no live markers. (Up to 0.2.0 a fixed picture of a waveform stood here; 0.3.0 replaced it with the strip.)
 
-### 3.2 Pad modes
+### 3.2 Following the finger
 
-- **Steer:** the cloud follows your finger. Flock Lag sets how slowly.
-- **Bow:** the cloud sounds only while Position moves. It fades over Bow Release when you stop. With Freeze on, you
-  scratch through the frozen history. The feedback, delay and reverb hear only what you bow.
+- On Position, the cloud follows your finger. Flock Lag sets how slowly (0: it jumps).
+- With Freeze on, dragging along the strip scratches through the frozen history.
+- Up to 0.3.0 there was also a ribbon under the strip and a Steer / Bow switch. They are gone; projects that used
+  them still load and play.
 
 ## 4. Programs
 
@@ -151,8 +146,8 @@ All zones are ordinary parameters. You can record touches as automation.
 | 2 | Cloud Wash | 9 | Vocal Choir |
 | 3 | Octave Shimmer | 10 | Drum Smash |
 | 4 | Reverse Echoes | 11 | Infinite Bloom |
-| 5 | Stutter Sync | 12 | Bow Scratch |
-| 6 | Tape Smear | 13 | Ribbon Pitch |
+| 5 | Stutter Sync | 12 | Scratch |
+| 6 | Tape Smear | 13 | Strip Pitch |
 | 7 | Glitch Rain | 14 | Two Times |
 
 The programs are levelled to within about 2.7 dB of each other over drums and piano.
@@ -161,10 +156,10 @@ The programs are levelled to within about 2.7 dB of each other over drums and pi
 
 ### 5.1 Scratch a frozen moment
 
-1. Select the program Bow Scratch.
+1. Select the program Scratch.
 2. Play the track.
 3. Push Freeze at the moment you want to keep.
-4. Drag your finger across the history pad. The cloud sounds only while your finger moves.
+4. Drag your finger along the touch strip (on Position). The cloud moves through the frozen moment with your finger.
 
 ### 5.2 Use Murmur FX on a return
 

@@ -12,7 +12,8 @@ plays a cloud of grains from them.
 - Freeze stops the recording. Scan then moves through the frozen 10 seconds.
 - Feedback into the history, Tempo Sync, and Duck (the cloud gets quieter while the input is loud).
 - Filter, drift chorus, ping-pong delay and reverb.
-- A touch surface: the history is an XY pad, with a ribbon under it and the orb as a second pad.
+- A touch surface: a touch strip that plays the target you pick (Position by default: reach back in time), and the
+  cloud pad (Spray across, Density up).
 - 14 programs.
 
 It uses the same grain engine as the Murmur instrument (GreasyCratez/Murmur).
@@ -62,7 +63,7 @@ shows a frame around the bank that the Q-Links control.
 | Key | Tab | Q-Link banks (rows, left to right) |
 |---|---|---|
 | GRAINS | GRAINS | Position, Size, Density, Spray / Pitch, Pitch Spray, Scale, Reverse / Scan, Jitter, Pan Spray, Gain Spray / Mix, Feedback, Duck, Level |
-| GRAINS | TOUCH | Y Goes To, Y Depth, Flock Lag, Bow Release / Goes To, Depth, Snap Scale, Ribbon |
+| GRAINS | TOUCH | Goes To, Depth, Flock Lag, Snap Scale (strip) |
 | SHAPE | SHAPE | Sides, Tilt, Curve, Size / Cutoff, Resonance, Drift, Width |
 | SPACE | SPACE | Time, Feedback, Tone, Mix (delay) / Size, Decay, Damping, Mix (reverb) / Pre-Delay |
 
@@ -84,6 +85,7 @@ The previews are offline renders.
 
 | Version | Device | MPC OS | Date |
 |---|---|---|---|
+| 0.3.1 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
 | 0.2.0 | MPC Key 61 | 3.10.1.12 | 2026-12-05 |
 
 From [tested.json](tested.json). Not tested on a 64-bit MPC or on an MPC Sample.
@@ -113,5 +115,16 @@ All GreasyCratez plugins: [greasy.wtf/cratez](https://greasy.wtf/cratez).
 
 ## Changes
 
+- 0.3.1: the ribbon under the strip and the Steer / Bow switch are gone (they did not work on the MPC). Their
+  parameters stay, hidden, not automatable and ignored, so saved projects load; a project saved in Bow mode plays
+  normally. The strip and the cloud pad are taller. Programs: Bow Scratch > Scratch, Ribbon Pitch > Strip Pitch (the
+  strip on Pitch), Two Times keeps its second cloud on the strip (Cloud 2). The TOUCH tab has one Q-Link set: Goes To,
+  Depth, Flock Lag, Snap Scale.
+- 0.3.0: the drawn history picture is replaced by a touch strip with a target chip and pick-list (Position, the
+  default, plays the Position knob itself; the rest bend around their knob). Position is a new target for the strip
+  and the ribbon; the ribbon's target has a chip on the main page too; the orb is now the cloud pad, framed like the
+  strip. Parameters renamed (ids kept): Touch Y > Strip, Pad Y > Strip To, Pad Y Depth > Strip Depth, Pad Spring >
+  Strip Spring, Pad > Touch Strip, Orb Pad > Cloud Pad. New screen parameter Open List (last). Bow Scratch and Two
+  Times now put the strip on Position.
 - 0.2.0: touch surface (history pad, ribbon, orb pad, Steer and Bow), TOUCH tab, 3 touch programs.
 - 0.1.0: first version.

@@ -104,7 +104,7 @@ int main(int argc, char** argv)
         mh::Host h(new MurmurFX(), sr);
         h.program(pi);
         const std::string name = h.programName(pi);
-        if (h.getPlain(kPadMode) >= 0.5f) h.before = bowFinger(h, 0.25f, 0.15f, 0.4);
+        if (name == "Scratch") h.before = bowFinger(h, 0.25f, 0.15f, 0.4);
         h.run((int)(13.0 * sr), input);
         const mh::Stats all = mh::measure(h.outL, h.outR, 0, h.outL.size());
         const mh::Stats on = mh::measure(h.outL, h.outR, (size_t)(0.5 * sr), (size_t)(10.0 * sr));
@@ -119,32 +119,48 @@ int main(int argc, char** argv)
         std::snprintf(fn, sizeof fn, "%s/%02d %s.wav", out.c_str(), pi + 1, name.c_str());
         mh::writeWav(fn, h.outL, h.outR, (int)sr);
     }
-    // ---------------------------------------------------------------- touch: Freeze + Bow scratches the history
+    // ---------------------------------------------------------------- touch 0.3.1: Freeze + the strip on Position
+    // scratches the history; Bow and the ribbon are gone (a project saved in Bow mode plays as always)
     {
         mh::Host h(new MurmurFX(), sr);
         h.program(0);
+        CHECK(h.p->getInt(kPadY) == kTdPosition, "touch: Strip To starts at %d, not Position", h.p->getInt(kPadY));
+        CHECK(h.p->getInt(kOpenList) == 0, "touch: a pick-list is open at start");
         h.setPlain(kMix, 100.0f); h.setPlain(kKillDry, 1.0f); h.setPlain(kRMix, 0.0f); h.setPlain(kDMix, 0.0f);
         h.setPlain(kPadMode, 1.0f); h.setPlain(kBowRel, 150.0f); h.setPlain(kDensity, 60.0f); h.setPlain(kSize, 120.0f);
         h.run((int)(4.0 * sr), input, {}, false);           // fill the history with drums
         h.setPlain(kFreeze, 1.0f);
         h.clear();
-        h.run((int)(1.5 * sr), input);                       // frozen, finger still: no cloud
+        h.run((int)(1.5 * sr), input);                       // frozen, finger still: the cloud still plays
         h.before = bowFinger(h, 0.3f, 0.2f, 0.5);
         h.run((int)(2.0 * sr), input);                       // scratching
         h.before = nullptr;
-        h.run((int)(1.5 * sr), input);
         const mh::Stats still = mh::measure(h.outL, h.outR, (size_t)(0.5 * sr), (size_t)(1.5 * sr));
-        const mh::Stats bowing = mh::measure(h.outL, h.outR, (size_t)(2.0 * sr), (size_t)(3.5 * sr));
-        const mh::Stats after = mh::measure(h.outL, h.outR, (size_t)(4.2 * sr), (size_t)(5.0 * sr));
-        std::printf("touch: frozen + bow: still %.1f dB, scratching %.1f dB, after %.1f dB\n", mh::dB(still.rms), mh::dB(bowing.rms),
-                    mh::dB(after.rms));
-        CHECK(still.rms < 0.002f, "touch: the cloud sounds while the finger rests (%.1f dB)", mh::dB(still.rms));
-        CHECK(bowing.rms > 0.02f, "touch: scratching is too quiet (%.1f dB)", mh::dB(bowing.rms));
-        CHECK(after.rms < 0.004f, "touch: the bow does not close (%.1f dB)", mh::dB(after.rms));
-        h.setPlain(kRibbon, 1.0f);
-        CHECK(h.display(kRibbon) == "Pitch +12 st", "touch: ribbon reads '%s'", h.display(kRibbon).c_str());
-        h.setPlain(kRibDst, (float)kTdBlend);
-        CHECK(h.display(kRibbon) == "Mix +50%", "touch: ribbon -> Mix reads '%s'", h.display(kRibbon).c_str());
+        const mh::Stats moving = mh::measure(h.outL, h.outR, (size_t)(2.0 * sr), (size_t)(3.5 * sr));
+        std::printf("touch: frozen, old Bow setting: still %.1f dB, scratching %.1f dB\n", mh::dB(still.rms), mh::dB(moving.rms));
+        CHECK(still.rms > 0.02f, "touch: a project saved in Bow mode is silent at rest (%.1f dB)", mh::dB(still.rms));
+        CHECK(moving.rms > 0.02f, "touch: scratching is too quiet (%.1f dB)", mh::dB(moving.rms));
+        h.setPlain(kPadYDepth, 50.0f); h.setPlain(kPadY, (float)kTdPitch); h.setPlain(kTouchY, 1.0f);
+        CHECK(h.display(kTouchY) == "Pitch +12 st", "touch: strip -> Pitch reads '%s'", h.display(kTouchY).c_str());
+        h.setPlain(kPadY, (float)kTdBlend);
+        CHECK(h.display(kTouchY) == "Mix +50%", "touch: strip -> Mix reads '%s'", h.display(kTouchY).c_str());
+    }
+    {
+        // the ribbon does nothing any more: a saved ribbon bend changes not one sample
+        auto render = [&](bool ribbon) {
+            mh::Host h(new MurmurFX(), sr);
+            h.program(0);
+            h.setPlain(kMix, 100.0f);
+            if (ribbon) { h.setPlain(kRibDst, (float)kTdPitch); h.setPlain(kRibDepth, 100.0f); h.setPlain(kRibbon, 1.0f); }
+            h.run((int)(3.0 * sr), input);
+            return std::make_pair(h.outL, h.outR);
+        };
+        const auto plain = render(false), bent = render(true);
+        float diff = 0.0f;
+        for (size_t i = 0; i < plain.first.size(); ++i)
+            diff = std::max(diff, std::max(std::fabs(plain.first[i] - bent.first[i]), std::fabs(plain.second[i] - bent.second[i])));
+        std::printf("touch: old ribbon bend, largest difference %.2g\n", diff);
+        CHECK(diff < 1e-6f, "touch: the removed ribbon still changes the sound (%.3g)", diff);
     }
     std::printf("render_test: %s (%d failures)\n", g_fail ? "FAIL" : "PASS", g_fail);
     return g_fail ? 1 : 0;

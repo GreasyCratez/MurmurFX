@@ -19,11 +19,15 @@
 // faster than real time starts far enough back, a slow or reversed one not so far back that it runs off the end.
 // With Freeze on, Scan moves the cloud through the frozen history.
 //
-// Touch surface (GRAINS page; settings on TOUCH): the history is an XY pad (X = Position, how far back; Y = Touch Y
-// -> a destination), a ribbon under it (Ribbon -> a destination, Cloud 2 = a second place in the past), and the orb
-// is a pad for Density (up) and Spray (across). Flock Lag glides the cloud after the finger; Pad Mode Bow lets the
-// cloud sound only while Position moves: with Freeze, that scratches through the frozen past. (The instrument's live
-// markers are left out here: they need a thread that talks to the host, and this effect has none.)
+// Touch surface (GRAINS page; settings on TOUCH). 0.3.0: a touch strip where the drawn history was. "Strip To" picks
+// what it plays (a pick-list on the page: Open List): Position (default) binds the strip to Position itself, how far
+// back, so the knob follows the finger; any other target is bent by Strip (rest 0.5) times Strip Depth, and springs
+// back if Strip Spring is on. Beside it the cloud pad: Density (up) and Spray (across). Flock Lag glides the cloud
+// after the finger; with Freeze, the strip on Position scratches through the frozen past. 0.3.1 took the ribbon and
+// the Steer / Bow switch out (they did not work on the MPC): their parameters stay, hidden and ignored, so saved
+// projects keep their place, and a project saved in Bow mode just plays normally. (The instrument's live
+// markers are left out here: they need a thread that talks to the host, and this effect has none. For the same
+// reason a pick-list stays open after a choice, until Done or a touch outside it.)
 //
 // The engine in src/mm is the same as the Murmur instrument's (keep the two copies identical). No worker thread:
 // everything is set up in prepare(), and process() never allocates, locks, logs or touches files.
@@ -58,6 +62,8 @@ enum Param
     // touch surface (appended in 0.2.0)
     kTouchY, kRibbon, kRibbonY, kPadMode, kPadY, kPadYDepth, kPadSpring, kLag, kBowRel,
     kRibDst, kRibDepth, kRibSpring, kSnap, kPadOn, kRibOn, kOrbPad,
+    // screen only (0.3.0): which pick-list shows (0 closed, 1 Strip To, 2 Ribbon To)
+    kOpenList,
     kNumParams
 };
 
@@ -174,7 +180,7 @@ private:
         i.name = "Murmur FX";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('M', 'r', 'F', 'x');   // == "uid" in plugin.json
-        i.version = 2000;
+        i.version = 3001;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;
@@ -226,24 +232,29 @@ private:
         addParam(floatParam("rpre", "Pre-Delay", 0.0f, 250.0f, 20.0f, "ms", 0));
         addParam(boolParam("killdry", "Kill Dry", false));                  // for send / return use
 
-        // ---- touch surface (0.2.0). Touch Y and Ribbon are automatable, so a touch performance can be recorded.
+        // ---- touch surface (0.2.0; renamed for the 0.3.0 strip, ids kept). Strip and Ribbon are automatable, so a
+        // touch performance can be recorded.
         const std::vector<std::string> dsts = choices(touchDstNames(true), kNumTouchDst);
-        addParam(floatParam("touchy", "Touch Y", 0.0f, 1.0f, 0.5f, "", 3));          // the pad's height (0.5 = rest)
-        addParam(floatParam("ribbon", "Ribbon", 0.0f, 1.0f, 0.5f, "", 3));           // the ribbon (0.5 = rest)
+        addParam(floatParam("touchy", "Strip", 0.0f, 1.0f, 0.5f, "", 3));            // the touch strip (0.5 = rest)
+        // the ribbon and Pad Mode / Bow Release were removed in 0.3.1: kept (ids and order are permanent), not
+        // automatable, not on any page, and never read
+        auto gone = [this](mpc::Param p) { p.automatable = false; addParam(p); };
+        gone(floatParam("ribbon", "Ribbon", 0.0f, 1.0f, 0.5f, "", 3));
         { mpc::Param p = floatParam("ribbony", "Ribbon Y", 0.0f, 1.0f, 0.5f, "", 3); p.automatable = false; addParam(p); }
-        addParam(choiceParam("padmode", "Pad Mode", { "Steer", "Bow" }, 0));          // Bow: the cloud only while moving
-        addParam(choiceParam("pady", "Pad Y", dsts, kTdSize));
-        addParam(floatParam("padydep", "Pad Y Depth", -100.0f, 100.0f, 60.0f, "%", 0));
-        addParam(boolParam("padspring", "Pad Spring", false));
+        gone(choiceParam("padmode", "Pad Mode", { "Steer", "Bow" }, 0));
+        addParam(choiceParam("pady", "Strip To", dsts, kTdPosition));                // Position: the strip IS Position
+        addParam(floatParam("padydep", "Strip Depth", -100.0f, 100.0f, 60.0f, "%", 0));
+        addParam(boolParam("padspring", "Strip Spring", false));
         addParam(floatParam("lag", "Flock Lag", 0.0f, 3000.0f, 120.0f, "ms", 0, 0.4f));
-        addParam(logParam("bowrel", "Bow Release", 20.0f, 3000.0f, 300.0f, "ms", 1));
-        addParam(choiceParam("ribdst", "Ribbon To", dsts, kTdPitch));
-        addParam(floatParam("ribdep", "Ribbon Depth", -100.0f, 100.0f, 50.0f, "%", 0));
-        addParam(boolParam("ribspring", "Ribbon Spring", true));
+        gone(logParam("bowrel", "Bow Release", 20.0f, 3000.0f, 300.0f, "ms", 1));
+        gone(choiceParam("ribdst", "Ribbon To", dsts, kTdPitch));
+        gone(floatParam("ribdep", "Ribbon Depth", -100.0f, 100.0f, 50.0f, "%", 0));
+        gone(boolParam("ribspring", "Ribbon Spring", true));
         addParam(choiceParam("snap", "Pitch Snap", { "Off", "Semitones", "Scale" }, kSnapSemi));
-        addParam(boolParam("padon", "Pad", true));
-        addParam(boolParam("ribon", "Ribbon Strip", true));
-        addParam(boolParam("orbpad", "Orb Pad", true));
+        addParam(boolParam("padon", "Touch Strip", true));
+        gone(boolParam("ribon", "Ribbon Strip", true));
+        addParam(boolParam("orbpad", "Cloud Pad", true));
+        { mpc::Param p = choiceParam("uiopen", "Open List", { "Closed", "Strip To", "Ribbon To" }, 0); p.automatable = false; addParam(p); }
     }
 
     void addPrograms()
@@ -277,15 +288,13 @@ private:
                              { kFeedback, 30 }, { kDuck, 60 }, { kRMix, 15 }, { kWidth, 160 } });
         prog("Infinite Bloom", { { kMix, 65 }, { kFeedback, 70 }, { kSize, 800 }, { kDensity, 8 }, { kSpray, 40 }, { kSides, 95 },
                                  { kDrift, 50 }, { kRMix, 50 }, { kRDecay, 18 }, { kFType, 1 }, { kCutoff, 7000 } });
-        // ---- touch programs (0.2.0)
-        prog("Bow Scratch", { { kMix, 70 }, { kPadMode, 1 }, { kPos, 20 }, { kSize, 80 }, { kDensity, 80 }, { kSpray, 0 }, { kJitter, 5 },
-                              { kPanSpray, 15 }, { kLag, 0 }, { kBowRel, 150 }, { kPadY, kTdSize }, { kPadYDepth, 40 }, { kRMix, 8 },
-                              { kDrift, 0 } });
-        prog("Ribbon Pitch", { { kMix, 55 }, { kSize, 200 }, { kDensity, 30 }, { kSpray, 8 }, { kRibDst, kTdPitch }, { kRibDepth, 50 },
-                               { kSnap, kSnapSemi }, { kPadY, kTdSpray }, { kPadYDepth, 50 }, { kRMix, 25 } });
-        prog("Two Times", { { kMix, 55 }, { kPos, 4 }, { kSize, 240 }, { kDensity, 24 }, { kSpray, 6 }, { kRibDst, kTdCloud2 },
-                            { kRibDepth, 50 }, { kRibSpring, 0 }, { kRibbon, 0.6f }, { kPadY, kTdPitchSpray }, { kPadYDepth, 30 },
-                            { kRMix, 30 }, { kDrift, 30 } });
+        // ---- 0.3.1: no ribbon and no Bow any more; these play on the strip alone
+        prog("Scratch", { { kMix, 70 }, { kPos, 20 }, { kSize, 80 }, { kDensity, 80 }, { kSpray, 0 }, { kJitter, 5 },
+                          { kPanSpray, 15 }, { kLag, 0 }, { kPadY, kTdPosition }, { kRMix, 8 }, { kDrift, 0 } });
+        prog("Strip Pitch", { { kMix, 55 }, { kSize, 200 }, { kDensity, 30 }, { kSpray, 8 }, { kPadY, kTdPitch }, { kPadYDepth, 50 },
+                              { kPadSpring, 1 }, { kSnap, kSnapSemi }, { kRMix, 25 } });
+        prog("Two Times", { { kMix, 55 }, { kPos, 4 }, { kSize, 240 }, { kDensity, 24 }, { kSpray, 6 }, { kPadY, kTdCloud2 },
+                            { kPadYDepth, 50 }, { kPadSpring, 0 }, { kTouchY, 0.6f }, { kRMix, 30 }, { kDrift, 30 } });
     }
 
     void resetState()
@@ -303,7 +312,7 @@ private:
         fbDc_.reset();
         fbL_ = fbR_ = 0.0f;
         motion_.reset();
-        bowGain_ = getInt(kPadMode) == 1 ? 0.0f : 1.0f;
+        bowGain_ = 1.0f;
     }
 
     struct BlockParams
@@ -355,11 +364,12 @@ private:
         win_.build(get(kSides) * 0.01f, get(kTilt) * 0.01f, get(kCurve) * 0.01f);
         if (!b.freeze) scanOff_ = 0.0f;
 
-        // touch surface: Touch Y and the Ribbon move the cloud like the instrument's matrix would
+        // touch surface: the Strip moves the cloud like the instrument's matrix would (the ribbon is gone). Strip To =
+        // Position: the skin binds the strip to Position itself, so Strip is not read (it may hold an old value).
         TouchOut& to = b.to;
         to = TouchOut();
-        applyTouch(to, getInt(kPadY), get(kTouchY), get(kPadYDepth) * 0.01f, getInt(kSnap), cp.scale);
-        applyTouch(to, getInt(kRibDst), get(kRibbon), get(kRibDepth) * 0.01f, getInt(kSnap), cp.scale);
+        if (getInt(kPadY) != kTdPosition)
+            applyTouch(to, getInt(kPadY), get(kTouchY), get(kPadYDepth) * 0.01f, getInt(kSnap), cp.scale);
         cp.pitch += to.pitch;
         cp.sizeSec = clampv(cp.sizeSec * std::exp2(to.size * 3.0f), 0.004f, 4.0f);
         cp.density = clampv(cp.density * std::exp2(to.density * 4.0f), 0.1f, 400.0f);
@@ -370,10 +380,10 @@ private:
         b.mix = clampv(b.mix + to.blend, 0.0f, 1.0f);
         b.cutoff = clampv(b.cutoff * std::exp2(to.cutoff * 6.0f + to.tone * 3.0f), 20.0f, 20000.0f);
         b.wetTouch = std::max(0.0f, 1.0f + to.level);
-        b.rawPos = cp.pos;
+        b.rawPos = clampv(cp.pos + to.pos, 0.0f, 1.0f);
         b.lagSec = get(kLag) * 0.001f;
         b.bowRel = get(kBowRel) * 0.001f;
-        b.padMode = getInt(kPadMode);
+        b.padMode = 0;                                       // Bow was removed in 0.3.1: always plays
     }
 
     // place a grain in the history so it never crosses the write head (see the top of the file)
