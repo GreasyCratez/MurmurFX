@@ -35,6 +35,7 @@
 // Parameter order is permanent (saved projects, MPC Sample knob mapping in plugin.json): append only.
 
 #include "mpc_plugin.h"
+#include "gc_preset_report.h"   // the MPC's knobs follow a preset pick
 #include "mm/common.h"
 #include "mm/fx.h"
 #include "mm/grains.h"
@@ -180,7 +181,7 @@ private:
         i.name = "Murmur FX";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('M', 'r', 'F', 'x');   // == "uid" in plugin.json
-        i.version = 3001;
+        i.version = 3030;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;
@@ -527,4 +528,4 @@ private:
     float posNow_ = 0.08f, share2_ = 0.0f, pos2_ = 0.5f, bowGain_ = 1.0f;
 };
 
-MPC_PLUGIN_ENTRY(MurmurFX)
+GC_PLUGIN_ENTRY(MurmurFX)
