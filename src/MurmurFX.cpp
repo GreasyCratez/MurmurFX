@@ -114,6 +114,7 @@ public:
     {
         if (ringL_.empty()) return;
         const int total = ctx.numFrames;
+        ringL_.tend(total); ringR_.tend(total);
         const float* inL = ctx.inputs[0];
         const float* inR = ctx.numInputs > 1 ? ctx.inputs[1] : ctx.inputs[0];
         float* outL = ctx.outputs[0];
@@ -181,7 +182,7 @@ private:
         i.name = "Murmur FX";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('M', 'r', 'F', 'x');   // == "uid" in plugin.json
-        i.version = 3030;
+        i.version = 3040;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;
@@ -301,8 +302,8 @@ private:
     void resetState()
     {
         pool_.clear();
-        std::fill(ringL_.begin(), ringL_.end(), 0.0f);
-        std::fill(ringR_.begin(), ringR_.end(), 0.0f);
+        ringL_.clear();
+        ringR_.clear();
         w_ = 0;
         filled_ = 0.0f;
         nextOnset_ = 0.0f;
@@ -460,7 +461,7 @@ private:
         {
             Grain& g = pool_.g[i];
             if (!g.on) continue;
-            renderRingGrain(g, win_, ringL_.data(), ringR_.data(), mask_, wl, wr, m);
+            renderRingGrain(g, win_, &ringL_[0], &ringR_[0], mask_, wl, wr, m);
             if (!g.on) --pool_.active;
         }
 
@@ -513,7 +514,7 @@ private:
     }
 
     float sr_ = 44100.0f;
-    std::vector<float> ringL_, ringR_;
+    gc::Twin<float> ringL_, ringR_;      // two copies: a preset pick swaps them, it wipes nothing
     uint32_t mask_ = 0, w_ = 0;
     float histLen_ = 0.0f, filled_ = 0.0f;
     float nextOnset_ = 0.0f, scanOff_ = 0.0f, envFollow_ = 0.0f, levelSm_ = 0.8f;

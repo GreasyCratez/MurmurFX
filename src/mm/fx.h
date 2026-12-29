@@ -14,6 +14,7 @@
 #define MM_FX_H
 
 #include "common.h"
+#include "../gc_memory.h"
 
 #include <algorithm>
 #include <cmath>
@@ -69,7 +70,7 @@ struct StereoSVF
 // ---------------------------------------------------------------------------------------------------------------
 struct FracDelay
 {
-    std::vector<float> buf;
+    gc::Twin<float> buf;      // two copies: a preset pick swaps them, it wipes nothing
     uint32_t mask = 0, w = 0;
     void alloc(int minSize)
     {
@@ -78,7 +79,8 @@ struct FracDelay
         buf.assign(n, 0.0f);
         mask = n - 1; w = 0;
     }
-    void clear() { std::fill(buf.begin(), buf.end(), 0.0f); w = 0; }
+    void clear() { buf.clear(); w = 0; }
+    void tend(int n) { buf.tend(n); }      // once a block, before any push
     inline void push(float x) { buf[w] = x; w = (w + 1) & mask; }
     // d samples ago (d >= 1)
     inline float read(float d) const
@@ -109,6 +111,7 @@ struct Drift
     void reset() { dl.clear(); dr.clear(); }
     void process(float* L, float* R, int n, float amount)
     {
+        dl.tend(n); dr.tend(n);
         if (amount <= 0.001f) { for (int i = 0; i < n; ++i) { dl.push(L[i]); dr.push(R[i]); } return; }
         const float base = 0.011f * sr, depth = 0.0045f * sr * amount;
         const float wet = 0.5f * amount;
@@ -141,6 +144,7 @@ struct StereoDelay
     // seconds, feedback 0..0.95, tone 0..1 (dark .. bright), mix 0..1
     void process(float* L, float* R, int n, float seconds, float fb, float tone, float mix, bool ping)
     {
+        dl.tend(n); dr.tend(n);
         const float target = clampv(seconds, 0.001f, 2.5f) * sr;
         if (mix <= 0.0005f)
         {
@@ -229,6 +233,9 @@ struct Reverb
     }
     void process(const float* inL, const float* inR, float* outL, float* outR, int n, float preSec)
     {
+        for (auto& l : line) l.tend(n);
+        pre.tend(n);
+        for (auto& a : ap) a.tend(n);
         const float pd = clampv(preSec * sr, 1.0f, (float)pre.mask - 2.0f);
         float x[N];
         for (int i = 0; i < n; ++i)

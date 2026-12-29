@@ -52,6 +52,9 @@ def main():
     step("host_sim (the MPC host's load sequence and quirks)",
          [HOST, os.path.join(PROJ, "build", "native", SLUG + EXT), "test", "--seconds", "4",
           "--wav", os.path.join(PROJ, "build", "test.wav")], env=env)
+    report = os.path.join(SDK, ".sdk-tools", "preset_report_check" + (".exe" if os.name == "nt" else ""))
+    if os.path.isfile(report):      # built from GreasyCratez-Handbook/tools/preset_report_check.cpp
+        step("a preset pick reports the knobs that moved, gently", [report, os.path.join(PROJ, "build", "native", SLUG + EXT), "--changed"])
     shutil.rmtree(os.path.join(PROJ, "dist"), ignore_errors=True)
     step("package (dist/)", [sys.executable, os.path.join(SDK, "tools", "package.py"), PROJ, "--out", os.path.join(PROJ, "dist")])
     print("\nOutput: " + os.path.join(PROJ, "build", "GreasyCratez - VST - " + NAME))

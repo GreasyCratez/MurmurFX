@@ -85,6 +85,8 @@ The previews are offline renders.
 
 | Version | Device | MPC OS | Date |
 |---|---|---|---|
+| 0.3.4 | MPC Key 61 | 3.11.0.12 | 2026-12-28 |
+| 0.3.3 | MPC Key 61 | 3.10.1.12 | 2026-12-14 |
 | 0.3.2 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
 | 0.3.1 | MPC Key 61 | 3.10.1.12 | 2026-12-06 |
 | 0.2.0 | MPC Key 61 | 3.10.1.12 | 2026-12-05 |
@@ -118,6 +120,7 @@ All GreasyCratez plugins: [greasy.wtf/cratez](https://greasy.wtf/cratez).
 
 ## Changes
 
+- 0.3.4 (2026-12-28): switching presets quickly is much lighter on the MPC. A pick no longer clears the long sound memories in one go, and only the knobs that changed are sent to the screen, once you stop on a preset. The sound, the parameters and the presets are the same. Tested on the MPC Key 61 (MPC OS 3.11.0.12).
 - 0.3.3 (2026-12-12): picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 - 0.3.2 (2026-12-06): Level-matched: switching it on no longer jumps in volume against the dry signal (cause: Level is a square law, so the default 80 % was -3.9 dB; default is now 100 %, 0 dB).
 - 0.3.1: the ribbon under the strip and the Steer / Bow switch are gone (they did not work on the MPC). Their
